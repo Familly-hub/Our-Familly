@@ -1,0 +1,8 @@
+[
+  {"id": "ma",    "name": "মা",          "emoji": "👩"},
+  {"id": "baba",  "name": "বাবা",        "emoji": "👨"},
+  {"id": "bon",   "name": "বোন",         "emoji": "👧"},
+  {"id": "bow",   "name": "বউ",          "emoji": "💑"},
+  {"id": "ayash", "name": "আয়াশ",        "emoji": "👶"},
+  {"id": "all",   "name": "সবাই একসাথে", "emoji": "🏡"}
+]

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Family ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eee6;--ink:#22302a;--soft:#5d6b63;--accent:#d9962a;--card:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#16201b;--ink:#eef2ec;--soft:#a3b0a8;--accent:#f0b24a;--card:#22302a;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.scr{display:none;max-width:900px;margin:0 auto;padding:1.5rem 1.2rem 3rem}
+.scr.on{display:block}
+h1,h2{font-family:'Galada',cursive;font-weight:400}
+#welcome{text-align:center;min-height:90vh;flex-direction:column;justify-content:center;align-items:center}
+#welcome.on{display:flex}
+#welcome h1{font-size:clamp(3rem,12vw,6rem);line-height:1.1;animation:rise 1.2s ease both}
+#welcome p{color:var(--soft);font-size:1.1rem;margin:1rem 0 2rem;max-width:30rem}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.btn{font:inherit;font-weight:600;border:0;border-radius:99px;padding:.8rem 2rem;background:var(--accent);color:#22302a;cursor:pointer;font-size:1.05rem}
+.back{font:inherit;background:none;border:0;color:var(--soft);cursor:pointer;padding:.3rem 0;margin-bottom:1rem;font-size:1rem}
+h2{font-size:2.4rem;margin-bottom:.3rem}
+.sub{color:var(--soft);margin-bottom:1.5rem}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.tile{background:var(--card);border:0;border-radius:20px;padding:2.5rem 1rem;font:inherit;color:inherit;cursor:pointer;font-size:1.3rem;font-weight:600}
+.tile span{display:block;font-size:3rem;margin-bottom:.5rem}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1.4rem 1rem}
+.folder{border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-align:center}
+.fshape{position:relative;aspect-ratio:5/4;border-radius:4px 14px 14px 14px;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:2.6rem;margin-top:14px;box-shadow:0 6px 0 rgba(0,0,0,.12);transition:transform .2s}
+.fshape::before{content:'';position:absolute;top:-14px;left:0;width:45%;height:16px;background:var(--c);border-radius:8px 8px 0 0;filter:brightness(.88)}
+.folder:hover .fshape,.folder:focus-visible .fshape{transform:translateY(-4px)}
+.folder b{display:block;margin-top:.6rem;font-size:1.05rem}
+.folder small{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem}
+.grid img,.grid video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--card);cursor:pointer;display:block}
+.empty{color:var(--soft);padding:2rem 0}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:9}
+#lb.on{display:flex}
+#lb img,#lb video{max-width:94vw;max-height:84vh;border-radius:8px}
+#lb button{position:absolute;background:rgba(255,255,255,.15);color:#fff;border:0;width:46px;height:46px;border-radius:50%;font-size:1.2rem;cursor:pointer}
+#lbx{top:calc(1rem + env(safe-area-inset-top));right:1rem}#lbp{left:.6rem}#lbn{right:.6rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="welcome">
+  <h1>Welcome to Our Family</h1>
+  <p>আমাদের পরিবারের হাসি, গল্প আর একসাথে কাটানো সব মুহূর্ত, এক জায়গায় 💛</p>
+  <button class="btn" onclick="go('hub')">ভেতরে এসো</button>
+</section>
+
+<section class="scr" id="hub">
+  <button class="back" onclick="go('welcome')">← শুরুতে ফিরে যাও</button>
+  <h2>কী দেখতে চাও?</h2>
+  <p class="sub">ছবি আর ভিডিও আলাদা করে রাখা আছে</p>
+  <div class="hub">
+    <button class="tile" onclick="openSection('photos')"><span>📷</span>ছবি</button>
+    <button class="tile" onclick="openSection('videos')"><span>🎬</span>ভিডিও</button>
+  </div>
+</section>
+
+<section class="scr" id="list">
+  <button class="back" onclick="go('hub')">← ফিরে যাও</button>
+  <h2 id="listTitle"></h2>
+  <p class="sub">যার সাথে স্মৃতি দেখতে চাও, তার ফোল্ডারে চাপো</p>
+  <div class="folders" id="folders"></div>
+</section>
+
+<section class="scr" id="folder">
+  <button class="back" onclick="go('list')">← সব ফোল্ডার</button>
+  <h2 id="fTitle"></h2>
+  <p class="sub" id="fSub"></p>
+  <div class="grid" id="items"></div>
+</section>
+
+<div id="lb" role="dialog" aria-modal="true">
+  <button id="lbx" aria-label="বন্ধ করো" onclick="closeLb()">✕</button>
+  <button id="lbp" aria-label="আগের" onclick="step(-1)">◀</button>
+  <div id="lbBox"></div>
+  <button id="lbn" aria-label="পরের" onclick="step(1)">▶</button>
+</div>
+
+<script>
+// সদস্যদের নাম/ইমোজি/রং: members.json
+// ছবির তালিকা: images.json, ভিডিওর তালিকা: videos.json (GitHub Action নিজে থেকে বানায়)
+let FAMILY=[], DATA={photos:{},videos:{}}, section='photos', cur=[], idx=0;
+const $=id=>document.getElementById(id);
+const EXT={photos:/\.(jpe?g|png|webp|gif)$/i, videos:/\.(mp4|webm|mov|m4v)$/i};
+const COLORS=['#e8a0a0','#8fb3d9','#c8a6e0','#f0b24a','#9fd3a8','#e5c97a'];
+const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+async function getJSON(u){try{const r=await fetch(u+'?v='+Date.now());if(r.ok)return await r.json();}catch(e){}return null;}
+// images.json না পেলে GitHub থেকে সরাসরি ফোল্ডার পড়ে নেয়
+async function fromGitHub(){
+  const m=location.hostname.match(/^(.+)\.github\.io$/);if(!m)return null;
+  const parts=location.pathname.split('/').filter(p=>p&&!p.endsWith('.html'));
+  const repo=parts[0]||location.hostname, api=`https://api.github.com/repos/${m[1]}/${repo}`;
+  try{
+    const info=await (await fetch(api)).json();
+    const t=await (await fetch(`${api}/git/trees/${info.default_branch}?recursive=1`)).json();
+    const out={photos:{},videos:{}};
+    t.tree.forEach(f=>{const p=f.path.split('/');if(f.type!=='blob'||p.length!==3||!out[p[0]]||!EXT[p[0]].test(p[2]))return;(out[p[0]][p[1]]=out[p[0]][p[1]]||[]).push(f.path);});
+    return out;
+  }catch(e){return null;}
+}
+async function load(){
+  const [mem,img,vid]=await Promise.all([getJSON('members.json'),getJSON('images.json'),getJSON('videos.json')]);
+  if(img||vid){DATA.photos=img||{};DATA.videos=vid||{};}
+  else{const g=await fromGitHub();if(g)DATA=g;}
+  for(const s in DATA)for(const k in DATA[s])DATA[s][k].sort(nat);
+  FAMILY=(mem||[]).map((x,i)=>({color:COLORS[i%6],emoji:'📁',...x}));
+  const ids=new Set(FAMILY.map(x=>x.id));
+  [...Object.keys(DATA.photos),...Object.keys(DATA.videos)].forEach(k=>{if(!ids.has(k)){ids.add(k);FAMILY.push({id:k,name:k,emoji:'📁',color:COLORS[FAMILY.length%6]});}});
+}
+load();
+function go(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');scrollTo(0,0);}
+function openSection(s){
+  section=s;
+  $('listTitle').textContent = s==='photos'?'📷 ছবির ফোল্ডার':'🎬 ভিডিওর ফোল্ডার';
+  $('folders').innerHTML='';
+  if(!FAMILY.length)$('folders').innerHTML='<p class="empty">এখনো কোনো ফোল্ডার পাওয়া যায়নি।</p>';
+  FAMILY.forEach(m=>{
+    const n=(DATA[s][m.id]||[]).length;
+    const b=document.createElement('button');b.className='folder';
+    b.innerHTML=`<div class="fshape" style="--c:${m.color}">${m.emoji}</div><b>${m.name}</b><small>${n} টি ${s==='photos'?'ছবি':'ভিডিও'}</small>`;
+    b.onclick=()=>openFolder(m);
+    $('folders').appendChild(b);
+  });
+  go('list');
+}
+function openFolder(m){
+  cur=DATA[section][m.id]||[];
+  $('fTitle').textContent=m.emoji+' '+m.name;
+  $('fSub').textContent=`${m.name}-এর সাথে কাটানো স্মৃতি`;
+  const box=$('items');box.innerHTML='';
+  if(!cur.length){box.innerHTML='<p class="empty">এই ফোল্ডারে এখনো কিছু রাখা হয়নি।</p>';}
+  cur.forEach((src,i)=>{
+    const el=document.createElement(section==='photos'?'img':'video');
+    el.src=src; el.loading='lazy'; if(section==='videos'){el.preload='metadata';el.muted=true;}
+    el.onerror=()=>{el.style.opacity=.3};
+    el.onclick=()=>openLb(i); el.tabIndex=0;
+    el.onkeydown=e=>{if(e.key==='Enter')openLb(i)};
+    box.appendChild(el);
+  });
+  go('folder');
+}
+function openLb(i){idx=i;show();$('lb').classList.add('on');}
+function show(){
+  const src=cur[idx];
+  $('lbBox').innerHTML = section==='photos'?`<img src="${src}" alt="">`:`<video src="${src}" controls autoplay playsinline></video>`;
+}
+function step(d){idx=(idx+d+cur.length)%cur.length;show();}
+function closeLb(){$('lb').classList.remove('on');$('lbBox').innerHTML='';}
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+let sx=0;$('lb').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+$('lb').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)step(dx<0?1:-1);});
+</script>
+</body>
+</html>
