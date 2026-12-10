@@ -62,15 +62,22 @@ h2{font-size:2.4rem;margin-bottom:.3rem}
   </div>
 </section>
 
-<section class="scr" id="list">
+<section class="scr" id="groups">
   <button class="back" onclick="go('hub')">← ফিরে যাও</button>
+  <h2 id="gTitle"></h2>
+  <p class="sub">কোন পরিবারের স্মৃতি দেখতে চাও?</p>
+  <div class="folders" id="gList"></div>
+</section>
+
+<section class="scr" id="list">
+  <button class="back" onclick="go('groups')">← ফিরে যাও</button>
   <h2 id="listTitle"></h2>
   <p class="sub">যার সাথে স্মৃতি দেখতে চাও, তার ফোল্ডারে চাপো</p>
   <div class="folders" id="folders"></div>
 </section>
 
 <section class="scr" id="folder">
-  <button class="back" onclick="go('list')">← সব ফোল্ডার</button>
+  <button class="back" onclick="go('list')">← সব সদস্য</button>
   <h2 id="fTitle"></h2>
   <p class="sub" id="fSub"></p>
   <div class="grid" id="items"></div>
@@ -84,73 +91,74 @@ h2{font-size:2.4rem;margin-bottom:.3rem}
 </div>
 
 <script>
-// সদস্যদের নাম/ইমোজি/রং: members.json
-// ছবির তালিকা: images.json, ভিডিওর তালিকা: videos.json (GitHub Action নিজে থেকে বানায়)
-let FAMILY=[], DATA={photos:{},videos:{}}, section='photos', cur=[], idx=0;
+// members.json: পরিবার (groups) আর সদস্যদের নাম/ইমোজি
+// images.json / videos.json: GitHub Action নিজে থেকে বানায়
+// ফোল্ডার কাঠামো: photos/appel/ma/1.jpg , videos/khushi/nana/1.mp4
+let G=[], DATA={photos:{},videos:{}}, section='photos', grp=null, cur=[], idx=0;
 const $=id=>document.getElementById(id);
 const EXT={photos:/\.(jpe?g|png|webp|gif)$/i, videos:/\.(mp4|webm|mov|m4v)$/i};
 const COLORS=['#e8a0a0','#8fb3d9','#c8a6e0','#f0b24a','#9fd3a8','#e5c97a'];
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
 async function getJSON(u){try{const r=await fetch(u+'?v='+Date.now());if(r.ok)return await r.json();}catch(e){}return null;}
-// images.json না পেলে GitHub থেকে সরাসরি ফোল্ডার পড়ে নেয়
 async function fromGitHub(){
   const m=location.hostname.match(/^(.+)\.github\.io$/);if(!m)return null;
   const parts=location.pathname.split('/').filter(p=>p&&!p.endsWith('.html'));
-  const repo=parts[0]||location.hostname, api=`https://api.github.com/repos/${m[1]}/${repo}`;
+  const api=`https://api.github.com/repos/${m[1]}/${parts[0]||location.hostname}`;
   try{
     const info=await (await fetch(api)).json();
     const t=await (await fetch(`${api}/git/trees/${info.default_branch}?recursive=1`)).json();
     const out={photos:{},videos:{}};
-    t.tree.forEach(f=>{const p=f.path.split('/');if(f.type!=='blob'||p.length!==3||!out[p[0]]||!EXT[p[0]].test(p[2]))return;(out[p[0]][p[1]]=out[p[0]][p[1]]||[]).push(f.path);});
+    t.tree.forEach(f=>{const p=f.path.split('/');if(f.type!=='blob'||p.length!==4||!out[p[0]]||!EXT[p[0]].test(p[3]))return;
+      const g=out[p[0]][p[1]]=out[p[0]][p[1]]||{};(g[p[2]]=g[p[2]]||[]).push(f.path);});
     return out;
   }catch(e){return null;}
 }
 async function load(){
   const [mem,img,vid]=await Promise.all([getJSON('members.json'),getJSON('images.json'),getJSON('videos.json')]);
-  if(img||vid){DATA.photos=img||{};DATA.videos=vid||{};}
-  else{const g=await fromGitHub();if(g)DATA=g;}
-  for(const s in DATA)for(const k in DATA[s])DATA[s][k].sort(nat);
-  FAMILY=(mem||[]).map((x,i)=>({color:COLORS[i%6],emoji:'📁',...x}));
-  const ids=new Set(FAMILY.map(x=>x.id));
-  [...Object.keys(DATA.photos),...Object.keys(DATA.videos)].forEach(k=>{if(!ids.has(k)){ids.add(k);FAMILY.push({id:k,name:k,emoji:'📁',color:COLORS[FAMILY.length%6]});}});
+  if(img||vid){DATA.photos=img||{};DATA.videos=vid||{};}else{const g=await fromGitHub();if(g)DATA=g;}
+  G=((mem&&mem.groups)||[]).map((g,i)=>({emoji:'🏠',color:COLORS[(i+3)%6],...g,
+    members:(g.members||[]).map((x,j)=>({emoji:'📁',color:COLORS[j%6],...x}))}));
+  for(const s in DATA)for(const gid in DATA[s]){
+    let g=G.find(x=>x.id===gid);if(!g){g={id:gid,name:gid,emoji:'🏠',color:COLORS[G.length%6],members:[]};G.push(g);}
+    for(const mid in DATA[s][gid]){DATA[s][gid][mid].sort(nat);
+      if(!g.members.find(x=>x.id===mid))g.members.push({id:mid,name:mid,emoji:'📁',color:COLORS[g.members.length%6]});}
+  }
 }
-load();
+const ready=load();
+const unit=()=>section==='photos'?'ছবি':'ভিডিও';
 function go(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');scrollTo(0,0);}
-function openSection(s){
-  section=s;
-  $('listTitle').textContent = s==='photos'?'📷 ছবির ফোল্ডার':'🎬 ভিডিওর ফোল্ডার';
-  $('folders').innerHTML='';
-  if(!FAMILY.length)$('folders').innerHTML='<p class="empty">এখনো কোনো ফোল্ডার পাওয়া যায়নি।</p>';
-  FAMILY.forEach(m=>{
-    const n=(DATA[s][m.id]||[]).length;
-    const b=document.createElement('button');b.className='folder';
-    b.innerHTML=`<div class="fshape" style="--c:${m.color}">${m.emoji}</div><b>${m.name}</b><small>${n} টি ${s==='photos'?'ছবি':'ভিডিও'}</small>`;
-    b.onclick=()=>openFolder(m);
-    $('folders').appendChild(b);
-  });
+function folders(box,list,count,fn){
+  box.innerHTML=list.length?'':'<p class="empty">এখনো কোনো ফোল্ডার পাওয়া যায়নি।</p>';
+  list.forEach(o=>{const b=document.createElement('button');b.className='folder';
+    b.innerHTML=`<div class="fshape" style="--c:${o.color}">${o.emoji}</div><b>${o.name}</b><small>${count(o)} টি ${unit()}</small>`;
+    b.onclick=()=>fn(o);box.appendChild(b);});
+}
+async function openSection(s){
+  await ready;section=s;
+  $('gTitle').textContent=s==='photos'?'📷 ছবি':'🎬 ভিডিও';
+  folders($('gList'),G,g=>Object.values(DATA[s][g.id]||{}).reduce((a,x)=>a+x.length,0),openGroup);
+  go('groups');
+}
+function openGroup(g){
+  grp=g;$('listTitle').textContent=g.emoji+' '+g.name;
+  folders($('folders'),g.members,m=>((DATA[section][g.id]||{})[m.id]||[]).length,openFolder);
   go('list');
 }
 function openFolder(m){
-  cur=DATA[section][m.id]||[];
+  cur=(DATA[section][grp.id]||{})[m.id]||[];
   $('fTitle').textContent=m.emoji+' '+m.name;
   $('fSub').textContent=`${m.name}-এর সাথে কাটানো স্মৃতি`;
-  const box=$('items');box.innerHTML='';
-  if(!cur.length){box.innerHTML='<p class="empty">এই ফোল্ডারে এখনো কিছু রাখা হয়নি।</p>';}
+  const box=$('items');box.innerHTML=cur.length?'':'<p class="empty">এই ফোল্ডারে এখনো কিছু রাখা হয়নি।</p>';
   cur.forEach((src,i)=>{
     const el=document.createElement(section==='photos'?'img':'video');
-    el.src=src; el.loading='lazy'; if(section==='videos'){el.preload='metadata';el.muted=true;}
-    el.onerror=()=>{el.style.opacity=.3};
-    el.onclick=()=>openLb(i); el.tabIndex=0;
-    el.onkeydown=e=>{if(e.key==='Enter')openLb(i)};
-    box.appendChild(el);
+    el.src=src;el.loading='lazy';if(section==='videos'){el.preload='metadata';el.muted=true;}
+    el.onerror=()=>{el.style.opacity=.3};el.onclick=()=>openLb(i);el.tabIndex=0;
+    el.onkeydown=e=>{if(e.key==='Enter')openLb(i)};box.appendChild(el);
   });
   go('folder');
 }
 function openLb(i){idx=i;show();$('lb').classList.add('on');}
-function show(){
-  const src=cur[idx];
-  $('lbBox').innerHTML = section==='photos'?`<img src="${src}" alt="">`:`<video src="${src}" controls autoplay playsinline></video>`;
-}
+function show(){const src=cur[idx];$('lbBox').innerHTML=section==='photos'?`<img src="${src}" alt="">`:`<video src="${src}" controls autoplay playsinline></video>`;}
 function step(d){idx=(idx+d+cur.length)%cur.length;show();}
 function closeLb(){$('lb').classList.remove('on');$('lbBox').innerHTML='';}
 document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
