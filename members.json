@@ -1,8 +1,22 @@
-[
-  {"id": "ma",    "name": "মা",          "emoji": "👩"},
-  {"id": "baba",  "name": "বাবা",        "emoji": "👨"},
-  {"id": "bon",   "name": "বোন",         "emoji": "👧"},
-  {"id": "bow",   "name": "বউ",          "emoji": "💑"},
-  {"id": "ayash", "name": "আয়াশ",        "emoji": "👶"},
-  {"id": "all",   "name": "সবাই একসাথে", "emoji": "🏡"}
-]
+{
+  "groups": [
+    {
+      "id": "appel", "name": "Appel's Familly", "emoji": "🏠",
+      "members": [
+        {"id": "ma",   "name": "মা",   "emoji": "👩"},
+        {"id": "baba", "name": "বাবা", "emoji": "👨"},
+        {"id": "dada", "name": "দাদা", "emoji": "👴"},
+        {"id": "bon",  "name": "বোন",  "emoji": "👧"}
+      ]
+    },
+    {
+      "id": "khushi", "name": "Khushi's Familly", "emoji": "🏡",
+      "members": [
+        {"id": "ma",   "name": "মা",   "emoji": "👩"},
+        {"id": "baba", "name": "বাবা", "emoji": "👨"},
+        {"id": "nana", "name": "নানা", "emoji": "👴"},
+        {"id": "nani", "name": "নানি", "emoji": "👵"}
+      ]
+    }
+  ]
+}
