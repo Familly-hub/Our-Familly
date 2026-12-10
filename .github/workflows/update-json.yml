@@ -18,11 +18,15 @@ jobs:
           def scan(base, ext):
               out = {}
               if not os.path.isdir(base): return out
-              for d in sorted(os.listdir(base)):
-                  p = os.path.join(base, d)
-                  if os.path.isdir(p):
-                      fs = sorted([f for f in os.listdir(p) if re.search(ext, f, re.I)], key=key)
-                      out[d] = [f"{base}/{d}/{f}" for f in fs]
+              for g in sorted(os.listdir(base)):
+                  gp = os.path.join(base, g)
+                  if not os.path.isdir(gp): continue
+                  out[g] = {}
+                  for d in sorted(os.listdir(gp)):
+                      p = os.path.join(gp, d)
+                      if os.path.isdir(p):
+                          fs = sorted([f for f in os.listdir(p) if re.search(ext, f, re.I)], key=key)
+                          out[g][d] = [f"{base}/{g}/{d}/{f}" for f in fs]
               return out
           json.dump(scan('photos', r'\.(jpe?g|png|webp|gif)$'), open('images.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
           json.dump(scan('videos', r'\.(mp4|webm|mov|m4v)$'), open('videos.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
